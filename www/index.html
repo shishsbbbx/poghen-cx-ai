@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>POGHEN-CX AI</title>
+<style>
+  :root {
+    --bg: #0f0305;
+    --card: #1c080b;
+    --card-2: #270b0f;
+    --border: rgba(245, 185, 66, 0.28);
+    --red: #e61c24;
+    --red-dark: #a60f16;
+    --gold: #f5b942;
+    --green: #16c784;
+    --loss: #ea3943;
+    --text: #fff5f5;
+    --muted: #c9a7a7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #36080d 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 32px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: rgba(20, 5, 8, 0.9);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid var(--gold);
+    object-fit: cover;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #fff, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    -webkit-text-fill-color: var(--muted);
+  }
+  .badge-free {
+    background: linear-gradient(135deg, #16c784, #0d8c5c);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+  }
+  .container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 14px 14px 0;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat-box .val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .stat-box .val.win { color: var(--green); }
+  .stat-box .val.loss { color: var(--loss); }
+  .stat-box .lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--red), #ff5900);
+    box-shadow: 0 6px 18px rgba(230, 28, 36, 0.45);
+    cursor: pointer;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .signal-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.12);
+    text-align: center;
+    display: none;
+  }
+  .signal-box.active { display: block; }
+  .signal-dir {
+    font-size: 28px;
+    font-weight: 900;
+    margin: 6px 0;
+  }
+  .signal-dir.call { color: var(--green); }
+  .signal-dir.put { color: var(--loss); }
+  .signal-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-around;
+    margin: 10px 0 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-res {
+    padding: 9px 6px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn-win { background: #149e6a; }
+  .btn-loss { background: #c92a34; }
+  .btn-skip { background: #4b383b; }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-2);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border-left: 4px solid var(--gold);
+    font-size: 13px;
+  }
+  .history-item.win { border-left-color: var(--green); }
+  .history-item.loss { border-left-color: var(--loss); }
+  .history-item .left b { display: block; }
+  .history-item .left small { color: var(--muted); font-size: 11px; }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .pill.win { background: rgba(22, 199, 132, 0.2); color: var(--green); }
+  .pill.loss { background: rgba(234, 57, 67, 0.2); color: var(--loss); }
+  .pill.pending { background: rgba(245, 185, 66, 0.2); color: var(--gold); }
+  .pill.skip { background: rgba(255, 255, 255, 0.12); color: var(--muted); }
+  .btn-clear {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 16px 0;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 10px;
+    padding: 0 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="POGHEN-CX AI">
+      <div>
+        <h1>POGHEN-CX AI</h1>
+        <small>All-in-One Signal & Result</small>
+      </div>
+    </div>
+    <span class="badge-free">FREE USER</span>
+  </header>
+
+  <main class="container">
+    <section class="stats">
+      <div class="stat-box"><div class="val" id="statTotal">0</div><div class="lbl">মোট</div></div>
+      <div class="stat-box"><div class="val win" id="statWin">0</div><div class="lbl">WIN</div></div>
+      <div class="stat-box"><div class="val loss" id="statLoss">0</div><div class="lbl">LOSS</div></div>
+      <div class="stat-box"><div class="val" id="statRate">0%</div><div class="lbl">সফলতা</div></div>
+    </section>
+
+    <section class="card">
+      <h2>সিগন্যাল জেনারেটর <span>Unlimited Free</span></h2>
+      <div class="form-grid">
+        <div>
+          <label for="pair">মার্কেট পেয়ার</label>
+          <select id="pair">
+            <option>EUR/USD (OTC)</option>
+            <option>GBP/USD (OTC)</option>
+            <option>USD/JPY (OTC)</option>
+            <option>AUD/CAD (OTC)</option>
+            <option>USD/BRL (OTC)</option>
+            <option>USD/PKR (OTC)</option>
+            <option>USD/BDT (OTC)</option>
+            <option>BTC/USD</option>
+            <option>ETH/USD</option>
+          </select>
+        </div>
+        <div>
+          <label for="tf">টাইমফ্রেম</label>
+          <select id="tf">
+            <option value="1">1 Minute (M1)</option>
+            <option value="5">5 Minutes (M5)</option>
+            <option value="15">15 Minutes (M15)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="genBtn">⚡ নতুন সিগন্যাল তৈরি করুন</button>
+
+      <div class="signal-box" id="signalBox">
+        <div style="font-size:12px;color:#f5b942;font-weight:700" id="sigPair">-</div>
+        <div class="signal-dir" id="sigDir">-</div>
+        <div class="signal-meta">
+          <span>টাইম: <b id="sigTime">-</b></span>
+          <span>এক্সপায়ারি: <b id="sigTf">-</b></span>
+          <span>নির্ভরযোগ্যতা: <b id="sigConf">-</b></span>
+        </div>
+        <div class="result-actions">
+          <button class="btn-res btn-win" onclick="markResult('WIN')">✓ WIN</button>
+          <button class="btn-res btn-loss" onclick="markResult('LOSS')">✕ LOSS</button>
+          <button class="btn-res btn-skip" onclick="markResult('SKIP')">SKIP</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>রেজাল্ট হিস্ট্রি</span>
+        <button class="btn-clear" onclick="clearHistory()">Clear</button>
+      </h2>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <footer>
+    POGHEN-CX AI — Free User Mode (কোনো লগইন বা পেমেন্টের প্রয়োজন নেই)।<br>
+    ট্রেডিং ঝুঁকিপূর্ণ; এটি একটি ডেমো সিগন্যাল ও রেজাল্ট ট্র্যাকিং টুল।
+  </footer>
+
+<script>
+  const STORAGE_KEY = "poghen_cx_ai_history_v1";
+  let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  let currentSignal = null;
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  }
+
+  function renderStats() {
+    const wins = history.filter(h => h.status === "WIN").length;
+    const losses = history.filter(h => h.status === "LOSS").length;
+    const decided = wins + losses;
+    const rate = decided > 0 ? Math.round((wins / decided) * 100) : 0;
+    document.getElementById("statTotal").textContent = history.length;
+    document.getElementById("statWin").textContent = wins;
+    document.getElementById("statLoss").textContent = losses;
+    document.getElementById("statRate").textContent = rate + "%";
+  }
+
+  function renderHistory() {
+    const el = document.getElementById("historyList");
+    if (!history.length) {
+      el.innerHTML = '<div class="empty">এখনো কোনো সিগন্যাল রেকর্ড নেই।</div>';
+      return;
+    }
+    el.innerHTML = history.map(item => `
+      <div class="history-item ${item.status.toLowerCase()}">
+        <div class="left">
+          <b>${item.pair} · ${item.dir === "CALL" ? "▲ CALL" : "▼ PUT"}</b>
+          <small>${item.time} | M${item.tf} | ${item.conf}%</small>
+        </div>
+        <span class="pill ${item.status.toLowerCase()}">${item.status}</span>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("genBtn").addEventListener("click", () => {
+    const pair = document.getElementById("pair").value;
+    const tf = document.getElementById("tf").value;
+    const dir = Math.random() >= 0.5 ? "CALL" : "PUT";
+    const conf = Math.floor(Math.random() * 14) + 82; // 82% - 95%
+    const now = new Date();
+    const entry = new Date(now.getTime() + 60000);
+    const timeStr = entry.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    currentSignal = {
+      id: Date.now(),
+      pair,
+      tf,
+      dir,
+      conf,
+      time: timeStr,
+      status: "PENDING"
+    };
+
+    history.unshift(currentSignal);
+    if (history.length > 100) history.pop();
+    save();
+
+    document.getElementById("sigPair").textContent = pair;
+    const dirEl = document.getElementById("sigDir");
+    dirEl.textContent = dir === "CALL" ? "▲ CALL (UP)" : "▼ PUT (DOWN)";
+    dirEl.className = "signal-dir " + (dir === "CALL" ? "call" : "put");
+    document.getElementById("sigTime").textContent = timeStr;
+    document.getElementById("sigTf").textContent = "M" + tf;
+    document.getElementById("sigConf").textContent = conf + "%";
+    document.getElementById("signalBox").classList.add("active");
+
+    renderStats();
+    renderHistory();
+  });
+
+  window.markResult = function(status) {
+    if (!currentSignal) return;
+    const item = history.find(h => h.id === currentSignal.id);
+    if (item) {
+      item.status = status;
+      save();
+      renderStats();
+      renderHistory();
+    }
+    document.getElementById("signalBox").classList.remove("active");
+    currentSignal = null;
+  };
+
+  window.clearHistory = function() {
+    if (!history.length) return;
+    history = [];
+    currentSignal = null;
+    save();
+    document.getElementById("signalBox").classList.remove("active");
+    renderStats();
+    renderHistory();
+  };
+
+  renderStats();
+  renderHistory();
+</script>
+</body>
+</html>

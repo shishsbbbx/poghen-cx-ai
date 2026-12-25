@@ -1,0 +1,8 @@
+{
+  "appId": "com.poghencx.ai",
+  "appName": "POGHEN-CX AI",
+  "webDir": "www",
+  "server": {
+    "errorPath": "offline.html"
+  }
+}
